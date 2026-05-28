@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Évaluation EAPA - Médiation Animale</title>
+    <style>
+        /* --- DIRECTION ARTISTIQUE --- */
+        :root {
+            --bg-primary: #f4f6f9;
+            --card-bg: #ffffff;
+            --text-main: #2c3e50;
+            --text-muted: #7f8c8d;
+            --accent-color: #2e7d32; 
+            --accent-light: #e8f5e9;
+            --border-color: #dcdde1;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.1);
+            --radius: 12px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        body { background-color: var(--bg-primary); color: var(--text-main); padding: 20px 12px 60px; -webkit-tap-highlight-color: transparent; }
+        .container { max-width: 600px; margin: 0 auto; }
+
+        /* En-tête */
+        .header { text-align: center; margin-bottom: 25px; padding-bottom: 15px; border-bottom: 2px solid var(--border-color); }
+        .header h1 { font-size: 22px; color: var(--accent-color); margin-bottom: 5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
+        .header p { font-size: 14px; color: var(--text-muted); }
+
+        /* Cartes & Structures */
+        .card { background: var(--card-bg); border-radius: var(--radius); padding: 18px; margin-bottom: 16px; box-shadow: var(--shadow); border: 1px solid var(--border-color); transition: border-color 0.2s; }
+        .card-title { font-size: 15px; font-weight: 700; margin-bottom: 14px; color: var(--text-main); display: flex; align-items: center; gap: 8px; }
+        .step-indicator { display: inline-block; background: var(--accent-color); color: white; padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: bold; }
+
+        /* Grilles de boutons de sélection */
+        .choice-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 10px; }
+        .choice-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+        .choice-grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 10px; }
+
+        .btn-choice { background: #f8f9fa; border: 2px solid var(--border-color); padding: 14px 10px; text-align: center; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; transition: all 0.2s ease; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+        .btn-choice .sub-lbl { font-size: 10px; color: var(--text-muted); font-weight: normal; margin-top: 2px; line-height: 1.1; }
+        .btn-choice:active { transform: scale(0.98); }
+        .btn-choice.selected { background: var(--accent-light); border-color: var(--accent-color); color: var(--accent-color); box-shadow: 0 2px 4px rgba(46, 125, 50, 0.15); }
+
+        /* Échelle NRS Numérique */
+        .nrs-container { display: flex; justify-content: space-between; gap: 4px; margin-top: 10px; }
+        .btn-nrs { flex: 1; background: #f8f9fa; border: 1px solid var(--border-color); padding: 12px 2px; text-align: center; border-radius: 6px; cursor: pointer; font-weight: 700; font-size: 13px; transition: all 0.15s; }
+        .btn-nrs.selected { background: var(--accent-color); border-color: var(--accent-color); color: white; }
+        .nrs-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted); margin-top: 6px; font-weight: 600; }
+
+        /* Boutons de Navigation Principaux */
+        .nav-btn { width: 100%; padding: 15px; border: none; border-radius: 8px; font-size: 16px; font-weight: 700; cursor: pointer; transition: background 0.2s; margin-top: 10px; }
+        .btn-primary { background: var(--accent-color); color: white; box-shadow: 0 4px 6px rgba(46, 125, 50, 0.2); }
+        .btn-primary:hover { background: #225e25; }
+        .btn-secondary { background: transparent; color: var(--text-muted); border: 2px solid var(--border-color); margin-bottom: 8px; }
+
+        /* Jauge de progression */
+        .progress-container { background: #e0e0e0; height: 6px; border-radius: 3px; margin-bottom: 20px; overflow: hidden; }
+        .progress-bar { background: var(--accent-color); height: 100%; width: 0%; transition: width 0.3s ease; }
+
+        /* Erreurs */
+        .error-banner { display: none; background: #ffe0b2; color: #b71c1c; padding: 12px; border-radius: 8px; border: 1px solid #ffb74d; margin-bottom: 15px; font-size: 13px; font-weight: 600; text-align: center; }
+
+        /* Résultats finaux */
+        .result-box { text-align: center; padding: 10px 0; }
+        .score-badge { display: inline-block; font-size: 32px; font-weight: 800; color: var(--accent-color); background: var(--accent-light); padding: 10px 24px; border-radius: 50px; margin: 10px 0; border: 2px dashed var(--accent-color); }
+        .delta-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border-color); font-size: 14px; }
+        .delta-row:last-child { border-bottom: none; }
+        .badge-delta { font-weight: bold; padding: 2px 6px; border-radius: 4px; }
+        .pos { color: #2e7d32; background: #e8f5e9; }
+        .neg { color: #c62828; background: #ffebee; }
+        .neu { color: #7f8c8d; background: #f5f5f5; }
+
+        /* Section Superviseur */
+        .supervisor-section { margin-top: 40px; border-top: 2px dashed var(--border-color); padding-top: 20px; }
+        .btn-supervisor { width: 100%; background: #34495e; color: white; padding: 12px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
+        .stats-table { width: 100%; border-collapse: collapse; margin-top: 15px; background: white; border-radius: 8px; overflow: hidden; font-size: 13px; box-shadow: var(--shadow); }
+        .stats-table th, .stats-table td { padding: 12px; text-align: center; border: 1px solid var(--border-color); }
+        .stats-table th { background: #eaeded; color: var(--text-main); font-weight: 700; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>EAPA &amp; Médiation Animale</h1>
+        <p>Suivi clinique des séances de rééducation</p>
+    </div>
+
+    <div class="progress-container"><div class="progress-bar" id="progressBar"></div></div>
+    <div id="errorBanner" class="error-banner">⚠️ Veuillez répondre à toutes les questions avant de continuer.</div>
+    
+    <div id="appContainer"></div>
+    
+    <!-- Zone Superviseur Intégrée -->
+    <div class="supervisor-section">
+        <button class="btn-supervisor" onclick="toggleSupervisor()">📊 Accéder aux Statistiques de l'iPad</button>
+        <div id="supervisorPanel" style="display: none; margin-top: 15px;">
+            <div class="card">
+                <div class="card-title">Stress Perçu Moyen après Effort (NRS 0-10)</div>
+                <table class="stats-table">
+                    <thead>
+                        <tr>
+                            <th>Profil</th>
+                            <th>Avec Chien</th>
+                            <th>Sans Chien</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>Femmes &lt; 40 ans</strong></td><td id="s-f-j-avec">-</td><td id="s-f-j-sans">-</td></tr>
+                        <tr><td><strong>Femmes &ge; 40 ans</strong></td><td id="s-f-s-avec">-</td><td id="s-f-s-sans">-</td></tr>
+                        <tr><td><strong>Hommes &lt; 40 ans</strong></td><td id="s-m-j-avec">-</td><td id="s-m-j-sans">-</td></tr>
+                        <tr><td><strong>Hommes &ge; 40 ans</strong></td><td id="s-m-s-avec">-</td><td id="s-m-s-sans">-</td></tr>
+                    </tbody>
+                </table>
+                <button class="nav-btn btn-primary" style="background:#2980b9; margin-top:15px;" onclick="exportCSV()">📥 Exporter la Base Globale (.CSV Excel)</button>
+                <button class="nav-btn" style="background:#c62828; color:white; border:none; margin-top:5px; padding:8px;" onclick="clearDatabase()">⚠️ Réinitialiser la mémoire</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// --- CONFIGURATION & ETAT GLOBAL ---
+var currentStep = 0;
+var genre = null;
+var ageRange = null;
+var dogPresent = null;
+
+var avStai = {}, avStress = null, avMotiv = null;
+var apStai = {}, apStress = null, apMotiv = null, apPlaisir = null, apAmbiance = null, apRevenir = null;
+// Nouvelles variables pour les questions spécifiques au chien
+var apChienPres = null, apChienSecurite = null, apChienEffort = null;
+
+var staiItems = [
+    {id:'s1', txt:'Je me sens tendu(e)', rev:false},
+    {id:'s2', txt:'Je me sens calme', rev:true},
+    {id:'s3', txt:'Je me sens anxieux(se)', rev:false},
+    {id:'s4', txt:'Je suis détendu(e)', rev:true},
+    {id:'s5', txt:'Je me sens à l\'aise', rev:true},
+    {id:'s6', txt:'Je suis préoccupé(e)', rev:false}
+];
+
+var labelsStai = ['Pas du tout', 'Un peu', 'Modérément', 'Beaucoup'];
+var labelsLikert = ['Pas du tout', 'Un peu', 'Assez', 'Beaucoup', 'Totalement'];
+var labelsPlaisir = ['Pas du tout', 'Un peu', 'Moyennement', 'Beaucoup', 'Énormément'];
+
+var globalDB = JSON.parse(localStorage.getItem('eapa_study_data')) || [];
+
+function scoreItem(v, rev) { return rev ? (5 - v) : v; }
+function calcStai(answers) {
+    var total = 0;
+    for(var i=0; i<staiItems.length; i++) {
+        total += scoreItem(answers[staiItems[i].id] || 0, staiItems[i].rev);
+    }
+    return Math.round(total * 80 / 24); 
+}
+
+function showStep(step) {
+    currentStep = step;
+    var html = "";
+    var pct = 0;
+    var container = document.getElementById('appContainer');
+
+    if(step === 0) { pct = 5; html += buildStep0(); } 
+    else if(step === 1) { pct = 50; html += buildStep1(); } 
+    else if(step === 2) { pct = 90; html += buildStep2(); } 
+    else if(step === 3) { pct = 100; html += buildStep3(); }
+
+    container.innerHTML = html;
+    document.getElementById('progressBar').style.width = pct + "%";
+    if(step === 3) window.scrollTo(0,0);
+}
+
+function handleDomSelection(parentContainerId, clickedElement, customCallback) {
+    var parent = document.getElementById(parentContainerId);
+    if (!parent) return;
+    var buttons = parent.querySelectorAll('.btn-choice, .btn-nrs');
+    buttons.forEach(btn => btn.classList.remove('selected'));
+    clickedElement.classList.add('selected');
+    parent.style.borderColor = 'var(--border-color)'; 
+    if(customCallback) customCallback();
+}
+
+// --- ETAPE 0 : CONFIGURATION INITIALE ---
+function buildStep0() {
+    var html = "";
+    html += '<div class="card" id="req_genre"><div class="card-title">Quel est votre genre ?</div><div class="choice-grid">';
+    html += '<div class="btn-choice '+(genre==='Femme'?'selected':'')+'" onclick="genre=\'Femme\'; handleDomSelection(\'req_genre\', this)">🙋‍♀️ Femme</div>';
+    html += '<div class="btn-choice '+(genre==='Homme'?'selected':'')+'" onclick="genre=\'Homme\'; handleDomSelection(\'req_genre\', this)">🙋‍♂️ Homme</div>';
+    html += '</div></div>';
+
+    html += '<div class="card" id="req_age"><div class="card-title">Quelle est votre tranche d\'âge ?</div><div class="choice-grid-4">';
+    var ages = ['< 25 ans', '25-39', '40-55', '> 55 ans'];
+    for(var i=0; i<ages.length; i++) {
+        html += '<div class="btn-choice '+(ageRange===ages[i]?'selected':'')+'" onclick="ageRange=\''+ages[i]+'\' ; handleDomSelection(\'req_age\', this)">'+ages[i]+'</div>';
+    }
+    html += '</div></div>';
+
+    html += '<div class="card" id="req_dog"><div class="card-title">Configuration de la séance d\'aujourd\'hui</div><div class="choice-grid">';
+    html += '<div class="btn-choice '+(dogPresent===true?'selected':'')+'" onclick="dogPresent=true; handleDomSelection(\'req_dog\', this)" style="padding:18px 10px;"><span style="font-size:20px;">🐕</span><strong>Avec le chien</strong></div>';
+    html += '<div class="btn-choice '+(dogPresent===false?'selected':'')+'" onclick="dogPresent=false; handleDomSelection(\'req_dog\', this)" style="padding:18px 10px;"><span style="font-size:20px;">🏋️</span><strong>Sans chien</strong></div>';
+    html += '</div></div>';
+
+    html += '<button class="nav-btn btn-primary" onclick="validateStep0()">Continuer vers le questionnaire Avant →</button>';
+    return html;
+}
+
+function validateStep0() {
+    if(!genre || !ageRange || dogPresent === null) {
+        showErrorBanner();
+        if(!genre) document.getElementById('req_genre').style.borderColor = '#c62828';
+        if(!ageRange) document.getElementById('req_age').style.borderColor = '#c62828';
+        if(dogPresent === null) document.getElementById('req_dog').style.borderColor = '#c62828';
+        return;
+    }
+    showStep(1);
+    window.scrollTo(0,0);
+}
+
+// --- ETAPE 1 : QUESTIONNAIRE AVANT SÉANCE ---
+function buildStep1() {
+    var html = '<h2>Formulaire Avant Séance</h2><p style="color:var(--text-muted); margin-bottom:15px;">À remplir juste avant de démarrer l\'effort.</p>';
+    
+    for(var i=0; i<staiItems.length; i++) {
+        var item = staiItems[i];
+        var sel = avStai[item.id];
+        html += '<div class="card" id="req_av_'+item.id+'"><div class="card-title"><span class="step-indicator">'+(i+1)+'</span> '+item.txt+'</div><div class="choice-grid-4">';
+        for(var v=1; v<=4; v++) {
+            html += '<div class="btn-choice '+(sel===v?'selected':'')+'" onclick="avStai[\''+item.id+'\']='+v+'; handleDomSelection(\'req_av_'+item.id+'\', this)">'+v+'<span class="sub-lbl">'+labelsStai[v-1]+'</span></div>';
+        }
+        html += '</div></div>';
+    }
+
+    html += '<div class="card" id="req_av_stress"><div class="card-title"><span class="step-indicator">7</span> Évaluez votre niveau de stress / anxiété actuel :</div>';
+    html += '<div class="nrs-container">';
+    for(var n=0; n<=10; n++) {
+        html += '<div class="btn-nrs '+(avStress===n?'selected':'')+'" onclick="avStress='+n+'; handleDomSelection(\'req_av_stress\', this)">'+n+'</div>';
+    }
+    html += '</div><div class="nrs-labels"><span>0 - Très calme</span><span>10 - Stress maximal</span></div></div>';
+
+    html += '<div class="card" id="req_av_motiv"><div class="card-title"><span class="step-indicator">8</span> Aujourd\'hui, j\'ai envie et je suis motivé(e) à faire ma séance :</div><div class="choice-grid-5">';
+    for(var m=1; m<=5; m++) {
+        html += '<div class="btn-choice '+(avMotiv===m?'selected':'')+'" onclick="avMotiv='+m+'; handleDomSelection(\'req_av_motiv\', this)">'+m+'<span class="sub-lbl">'+labelsLikert[m-1]+'</span></div>';
+    }
+    html += '</div></div>';
+
+    html += '<button class="nav-btn btn-secondary" onclick="showStep(0); window.scrollTo(0,0);">← Profil</button>';
+    html += '<button class="nav-btn btn-primary" onclick="validateStep1()">Enregistrer et débuter la séance →</button>';
+    return html;
+}
+
+function validateStep1() {
+    for(var i=0; i<staiItems.length; i++) {
+        if(!avStai[staiItems[i].id]) { highlight('req_av_'+staiItems[i].id); return; }
+    }
+    if(avStress === null) { highlight('req_av_stress'); return; }
+    if(avMotiv === null) { highlight('req_av_motiv'); return; }
+    showStep(2);
+    window.scrollTo(0,0);
+}
+
+// --- ETAPE 2 : QUESTIONNAIRE APRÈS SÉANCE ---
+function buildStep2() {
+    var html = '<h2>Formulaire Après Séance</h2><p style="color:var(--text-muted); margin-bottom:15px;">À remplir immédiatement à la fin de l\'effort.</p>';
+    
+    for(var i=0; i<staiItems.length; i++) {
+        var item = staiItems[i];
+        var sel = apStai[item.id];
+        html += '<div class="card" id="req_ap_'+item.id+'"><div class="card-title"><span class="step-indicator">'+(i+1)+'</span> '+item.txt+'</div><div class="choice-grid-4">';
+        for(var v=1; v<=4; v++) {
+            html += '<div class="btn-choice '+(sel===v?'selected':'')+'" onclick="apStai[\''+item.id+'\']='+v+'; handleDomSelection(\'req_ap_'+item.id+'\', this)">'+v+'<span class="sub-lbl">'+labelsStai[v-1]+'</span></div>';
+        }
+        html += '</div></div>';
+    }
+
+    html += '<div class="card" id="req_ap_stress"><div class="card-title"><span class="step-indicator">7</span> Évaluez votre niveau de stress / anxiété actuel :</div>';
+    html += '<div class="nrs-container">';
+    for(var n=0; n<=10; n++) {
+        html += '<div class="btn-nrs '+(apStress===n?'selected':'')+'" onclick="apStress='+n+'; handleDomSelection(\'req_ap_stress\', this)">'+n+'</div>';
+    }
+    html += '</div><div class="nrs-labels"><span>0 - Très calme</span><span>10 - Stress maximal</span></div></div>';
+
+    html += '<div class="card" id="req_ap_motiv"><div class="card-title"><span class="step-indicator">8</span> Je me sens énergisé(e) et motivé(e) à la fin de cette séance :</div><div class="choice-grid-5">';
+    for(var m=1; m<=5; m++) {
+        html += '<div class="btn-choice '+(apMotiv===m?'selected':'')+'" onclick="apMotiv='+m+'; handleDomSelection(\'req_ap_motiv\', this)">'+m+'<span class="sub-lbl">'+labelsLikert[m-1]+'</span></div>';
+    }
+    html += '</div></div>';
+
+    html += '<div class="card" id="req_ap_plaisir"><div class="card-title"><span class="step-indicator">9</span> Dans l\'ensemble, quel plaisir avez-vous pris durant cette séance ?</div><div class="choice-grid-5">';
+    for(var p=1; p<=5; p++) {
+        html += '<div class="btn-choice '+(apPlaisir===p?'selected':'')+'" onclick="apPlaisir='+p+'; handleDomSelection(\'req_ap_plaisir\', this)">'+p+'<span class="sub-lbl">'+labelsPlaisir[p-1]+'</span></div>';
+    }
+    html += '</div></div>';
+
+    html += '<div class="card" id="req_ap_ambiance"><div class="card-title"><span class="step-indicator">10</span> La configuration ou l\'ambiance de la salle aujourd\'hui était agréable :</div><div class="choice-grid-5">';
+    for(var a=1; a<=5; a++) {
+        html += '<div class="btn-choice '+(apAmbiance===a?'selected':'')+'" onclick="apAmbiance='+a+'; handleDomSelection(\'req_ap_ambiance\', this)">'+a+'<span class="sub-lbl">'+labelsLikert[a-1]+'</span></div>';
+    }
+    html += '</div></div>';
+
+    html += '<div class="card" id="req_ap_revenir"><div class="card-title"><span class="step-indicator">11</span> L\'organisation de cette séance augmente mon envie de revenir au centre :</div><div class="choice-grid-5">';
+    for(var r=1; r<=5; r++) {
+        html += '<div class="btn-choice '+(apRevenir===r?'selected':'')+'" onclick="apRevenir='+r+'; handleDomSelection(\'req_ap_revenir\', this)">'+r+'<span class="sub-lbl">'+labelsLikert[r-1]+'</span></div>';
+    }
+    html += '</div></div>';
+
+    // --- BLOC DYNAMIQUE : QUESTIONS MÉDIATION ANIMALE (Uniquement si dogPresent === true) ---
+    if(dogPresent === true) {
+        html += '<div style="margin-top:25px; border-top: 2px dashed var(--accent-color); padding-top:20px;">';
+        html += '<h3 style="color:var(--accent-color); margin-bottom:12px; font-size:16px;">🐾 Questions relatives à la présence du chien</h3>';
+        
+        html += '<div class="card" id="req_ap_chien_pres"><div class="card-title"><span class="step-indicator">12</span> La présence du chien a rendu la séance plus vivante et stimulante :</div><div class="choice-grid-5">';
+        for(var cp=1; cp<=5; cp++) {
+            html += '<div class="btn-choice '+(apChienPres===cp?'selected':'')+'" onclick="apChienPres='+cp+'; handleDomSelection(\'req_ap_chien_pres\', this)">'+cp+'<span class="sub-lbl">'+labelsLikert[cp-1]+'</span></div>';
+        }
+        html += '</div></div>';
+
+        html += '<div class="card" id="req_ap_chien_securite"><div class="card-title"><span class="step-indicator">13</span> Le contact avec le chien m\'a apporté un sentiment de sécurité et de confort :</div><div class="choice-grid-5">';
+        for(var cs=1; cs<=5; cs++) {
+            html += '<div class="btn-choice '+(apChienSecurite===cs?'selected':'')+'" onclick="apChienSecurite='+cs+'; handleDomSelection(\'req_ap_chien_securite\', this)">'+cs+'<span class="sub-lbl">'+labelsLikert[cs-1]+'</span></div>';
+        }
+        html += '</div></div>';
+
+        html += '<div class="card" id="req_ap_chien_effort"><div class="card-title"><span class="step-indicator">14</span> Interagir avec le chien m\'a aidé(e) à oublier la difficulté de l\'effort physique :</div><div class="choice-grid-5">';
+        for(var ce=1; ce<=5; ce++) {
+            html += '<div class="btn-choice '+(apChienEffort===ce?'selected':'')+'" onclick="apChienEffort='+ce+'; handleDomSelection(\'req_ap_chien_effort\', this)">'+ce+'<span class="sub-lbl">'+labelsLikert[ce-1]+'</span></div>';
+        }
+        html += '</div></div>';
+        html += '</div>';
+    }
+
+    html += '<button class="nav-btn btn-primary" onclick="validateStep2()">Soumettre et Enregistrer le bilan →</button>';
+    return html;
+}
+
+function validateStep2() {
+    for(var i=0; i<staiItems.length; i++) {
+        if(!apStai[staiItems[i].id]) { highlight('req_ap_'+staiItems[i].id); return; }
+    }
+    if(apStress === null) { highlight('req_ap_stress'); return; }
+    if(apMotiv === null) { highlight('req_ap_motiv'); return; }
+    if(apPlaisir === null) { highlight('req_ap_plaisir'); return; }
+    if(apAmbiance === null) { highlight('req_ap_ambiance'); return; }
+    if(apRevenir === null) { highlight('req_ap_revenir'); return; }
+
+    // Validation conditionnelle des questions "Chien"
+    if(dogPresent === true) {
+        if(apChienPres === null) { highlight('req_ap_chien_pres'); return; }
+        if(apChienSecurite === null) { highlight('req_ap_chien_securite'); return; }
+        if(apChienEffort === null) { highlight('req_ap_chien_effort'); return; }
+    }
+
+    saveRecord();
+    showStep(3);
+}
+
+// --- ETAPE 3 : SYNTHÈSE DES RÉSULTATS ---
+function buildStep3() {
+    var s1 = calcStai(avStai);
+    var s2 = calcStai(apStai);
+    var dStai = s2 - s1;
+    var dStress = apStress - avStress;
+    var dMotiv = apMotiv - avMotiv;
+
+    var html = '<div class="card result-box"><h2>Bilan Validé ! 🎉</h2>';
+    html += '<p style="color:var(--text-muted); font-size:13px; margin-top:4px;">Session : '+(dogPresent?'🐕 Avec Chien':'🏋️ Sans Chien')+'</p>';
+    html += '<div class="score-badge">'+s2+' <span style="font-size:16px; font-weight:normal;">/80 STAI</span></div></div>';
+
+    html += '<div class="card"><div class="card-title">Évolution Clinique Directe</div>';
+    html += buildDeltaRow('Anxiété (STAI Y-A /80)', s1, s2, dStai, true);
+    html += buildDeltaRow('Stress Perçu (NRS /10)', avStress, apStress, dStress, true);
+    html += buildDeltaRow('Motivation Générale (/5)', avMotiv, apMotiv, dMotiv, false);
+    html += '</div>';
+
+    html += '<div class="card"><div class="card-title">Perception de l\'environnement</div>';
+    html += '<div class="delta-row"><span>Score Plaisir de Séance (/5)</span><strong>'+apPlaisir+' / 5</strong></div>';
+    html += '<div class="delta-row"><span>Qualité de l\'ambiance (/5)</span><strong>'+apAmbiance+' / 5</strong></div>';
+    html += '<div class="delta-row"><span>Levier d\'assiduité (envie de revenir) (/5)</span><strong>'+apRevenir+' / 5</strong></div>';
+    html += '</div>';
+
+    // Affichage des scores Médiation Animale si applicable
+    if(dogPresent === true) {
+        html += '<div class="card" style="border: 1px solid var(--accent-color); background: #f9fbf9;"><div class="card-title" style="color: var(--accent-color);">Impact Médiation Animale</div>';
+        html += '<div class="delta-row"><span>Effet stimulant &amp; vivant (/5)</span><strong>'+apChienPres+' / 5</strong></div>';
+        html += '<div class="delta-row"><span>Sentiment de sécurité/confort (/5)</span><strong>'+apChienSecurite+' / 5</strong></div>';
+        html += '<div class="delta-row"><span>Sensation de réduction de la pénibilité (/5)</span><strong>'+apChienEffort+' / 5</strong></div>';
+        html += '</div>';
+    }
+
+    html += '<button class="nav-btn btn-primary" onclick="resetForm()">Nouveau Patient / Prochaine Séance</button>';
+    return html;
+}
+
+function buildDeltaRow(label, v1, v2, diff, lowerIsBetter) {
+    var cls = 'neu';
+    var sign = diff > 0 ? '+' + diff : diff;
+    if(diff !== 0) {
+        if(lowerIsBetter) cls = diff < 0 ? 'pos' : 'neg';
+        else cls = diff > 0 ? 'pos' : 'neg';
+    }
+    return '<div class="delta-row"><span>'+label+'</span><div><span style="color:var(--text-muted)">'+v1+' → </span><strong>'+v2+'</strong> &nbsp;<span class="badge-delta '+cls+'">'+sign+'</span></div></div>';
+}
+
+// --- ENGINE DE SAUVEGARDE & BASE LOCALSTORAGE ---
+function saveRecord() {
+    var record = {
+        date: new Date().toLocaleDateString('fr-FR'),
+        genre: genre,
+        age: ageRange,
+        chien: dogPresent ? 'Oui' : 'Non',
+        stai_avant: calcStai(avStai),
+        stai_apres: calcStai(apStai),
+        stress_avant: avStress,
+        stress_apres: apStress,
+        motiv_avant: avMotiv,
+        motiv_apres: apMotiv,
+        plaisir: apPlaisir,
+        ambiance: apAmbiance,
+        envie_revenir: apRevenir,
+        // Ajout des colonnes optionnelles à la BDD (remplies ou "N/A" si pas de chien)
+        chien_stimulant: dogPresent ? apChienPres : "N/A",
+        chien_securite: dogPresent ? apChienSecurite : "N/A",
+        chien_effort: dogPresent ? apChienEffort : "N/A"
+    };
+    globalDB.push(record);
+    localStorage.setItem('eapa_study_data', JSON.stringify(globalDB));
+    updateLiveStats();
+}
+
+function updateLiveStats() {
+    var queries = {
+        's-f-j-avec': d => d.genre === 'Femme' && (d.age === '< 25 ans' || d.age === '25-39') && d.chien === 'Oui',
+        's-f-j-sans': d => d.genre === 'Femme' && (d.age === '< 25 ans' || d.age === '25-39') && d.chien === 'Non',
+        's-f-s-avec': d => d.genre === 'Femme' && (d.age === '40-55' || d.age === '> 55 ans') && d.chien === 'Oui',
+        's-f-s-sans': d => d.genre === 'Femme' && (d.age === '40-55' || d.age === '> 55 ans') && d.chien === 'Non',
+        's-m-j-avec': d => d.genre === 'Homme' && (d.age === '< 25 ans' || d.age === '25-39') && d.chien === 'Oui',
+        's-m-j-sans': d => d.genre === 'Homme' && (d.age === '< 25 ans' || d.age === '25-39') && d.chien === 'Non',
+        's-m-s-avec': d => d.genre === 'Homme' && (d.age === '40-55' || d.age === '> 55 ans') && d.chien === 'Oui',
+        's-m-s-sans': d => d.genre === 'Homme' && (d.age === '40-55' || d.age === '> 55 ans') && d.chien === 'Non'
+    };
+
+    Object.keys(queries).forEach(id => {
+        var cell = document.getElementById(id);
+        if(!cell) return;
+        var subset = globalDB.filter(queries[id]);
+        if(subset.length > 0) {
+            var sum = subset.reduce((acc, d) => acc + d.stress_apres, 0);
+            cell.innerHTML = '<strong>' + (sum / subset.length).toFixed(1) + '</strong> <span style="font-size:10px; color:gray;">('+subset.length+' p.)</span>';
+        } else {
+            cell.innerText = '-';
+        }
+    });
+}
+
+function exportCSV() {
+    if(globalDB.length === 0) { alert("La base de données est vide."); return; }
+    var csv = "\uFEFF"; 
+    // Entête mis à jour avec les 3 nouvelles variables d'analyse
+    csv += "Date;Genre;Tranche d'Age;Presence Chien;STAI Avant (/80);STAI Apres (/80);Stress Avant (/10);Stress Apres (/10);Motivation Avant (/5);Motivation Apres (/5);Plaisir Seance (/5);Ambiance (/5);Impact Assiduite Revenir (/5);Chien Stimulant (/5);Chien Securite (/5);Chien Attenuation Effort (/5)\n";
+    
+    globalDB.forEach(d => {
+        var line = [d.date, d.genre, d.age, d.chien, d.stai_avant, d.stai_apres, d.stress_avant, d.stress_apres, d.motiv_avant, d.motiv_apres, d.plaisir, d.ambiance, d.envie_revenir, d.chien_stimulant, d.chien_securite, d.chien_effort];
+        csv += line.join(';') + '\n';
+    });
+
+    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    var link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.setAttribute("download", "Base_Donnees_EAPA_Mediation_Animale.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+function clearDatabase() {
+    if(confirm("Supprimer définitivement tout l'historique de l'iPad ?")) {
+        globalDB = [];
+        localStorage.removeItem('eapa_study_data');
+        updateLiveStats();
+        alert("Mémoire vidée.");
+    }
+}
+
+function toggleSupervisor() {
+    var p = document.getElementById('supervisorPanel');
+    p.style.display = p.style.display === 'none' ? 'block' : 'none';
+}
+
+function highlight(id) {
+    showErrorBanner();
+    var el = document.getElementById(id);
+    if(el) {
+        el.style.borderColor = '#c62828';
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+}
+
+function showErrorBanner() {
+    var b = document.getElementById('errorBanner');
+    b.style.display = 'block';
+    setTimeout(() => { b.style.display = 'none'; }, 4000);
+}
+
+function resetForm() {
+    genre = null; ageRange = null; dogPresent = null;
+    avStai = {}; avStress = null; avMotiv = null;
+    apStai = {}; apStress = null; apMotiv = null; apPlaisir = null; apAmbiance = null; apRevenir = null;
+    apChienPres = null; apChienSecurite = null; apChienEffort = null;
+    showStep(0);
+    window.scrollTo(0,0);
+}
+
+// Initialisation
+showStep(0);
+updateLiveStats();
+</script>
+
+</body>
+</html>
